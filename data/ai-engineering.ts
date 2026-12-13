@@ -69,6 +69,176 @@ export const aiEngineering: AIWork[] = [
   },
 ]
 
+export interface PipelineStage {
+  id: string
+  label: string
+  title: string
+  note: string
+  lanes?: string[]
+  final?: boolean
+}
+
+export interface PipelineProof {
+  id: string
+  label: string
+  figure: string
+  body: string
+}
+
+// The one-screen version of the working method below. Every figure here repeats one
+// already stated in agentWorkflow.practices (CV-carried); change them together.
+export const agentPipeline = {
+  caption: "One ticket, from definition to merge",
+  stages: [
+    {
+      id: "define",
+      label: "Define",
+      title: "Definition before code",
+      note: "goal, checks, failure modes, real names",
+    },
+    {
+      id: "plan",
+      label: "Plan",
+      title: "Lead session",
+      note: "the strongest model writes the brief and the rules",
+    },
+    {
+      id: "build",
+      label: "Build",
+      title: "Side sessions",
+      note: "cheaper sub-agents read and search",
+      lanes: ["Ticket A, own worktree", "Ticket B, own worktree", "Ticket C, own worktree"],
+    },
+    {
+      id: "review",
+      label: "Review",
+      title: "Second agent, fresh session",
+      note: "then a person",
+    },
+    {
+      id: "merge",
+      label: "Merge",
+      title: "Merged, with a recap",
+      note: "a model with no context can explain it back",
+      final: true,
+    },
+  ] as PipelineStage[],
+  always: {
+    label: "Around every stage",
+    items: ["21 hooks", "Instruction files at three levels", "Knowledge graph", "Checkpoint per task"],
+  },
+  feedback: "I log token use per session and change my rules when the numbers say so.",
+  proof: [
+    {
+      id: "reads",
+      label: "Measured",
+      figure: "54%",
+      body: "of file reads in the main session came after I had already delegated the work. I added a read-guard hook and a read-only scout agent.",
+    },
+    {
+      id: "rounds",
+      label: "Review",
+      figure: "20+",
+      body: "rounds with the review bot on one pull request. Now I review each change locally against the bot's usual findings before I push.",
+    },
+    {
+      id: "parallel",
+      label: "Parallel",
+      figure: "~10",
+      body: "sessions on separate tickets in one overnight run on one machine, each in its own git worktree.",
+    },
+  ] as PipelineProof[],
+}
+
+export interface EvidenceSheet {
+  heading: string
+  when: string
+  items: { label: string; body: string }[]
+}
+
+// Artifacts from my own setup, with no client material. The definition and recap are
+// the ones for the pipeline diagram on this page. The terminal lines are an excerpt of
+// a real hooks-selftest.sh run (2026-12-13). The dashboard image is a screenshot of my
+// local usage dashboard on the same day, with the file-name lists left out.
+// The crop also leaves out the read-guard panels; add them back after the guard
+// changes from warning to blocking and has been measured again.
+// Source-counted: 36 checks, 21 hooks, 175 and 85 (read off the dashboard chart).
+export const agentEvidence = {
+  eyebrow: "Artifacts",
+  title: "What the method leaves behind",
+  intro:
+    "A definition, a recap, a self-test and a dashboard, all from my own setup. The definition and recap are the ones for the pipeline diagram above.",
+  definition: {
+    heading: "Definition",
+    when: "Before the code",
+    items: [
+      {
+        label: "Goal",
+        body: "The agent workflow reads as a flow in one screen, with proof cards under it.",
+      },
+      {
+        label: "Done when",
+        body: "The static build passes, and a desktop and a mobile screenshot show the pipeline with no horizontal overflow.",
+      },
+      {
+        label: "Limits",
+        body: "Copy stays in the data files. No figure changes without a confirmed source. Nothing is committed until I have looked at it.",
+      },
+    ],
+  } as EvidenceSheet,
+  recap: {
+    heading: "Recap",
+    when: "After the build",
+    items: [
+      {
+        label: "What exists",
+        body: "Five stages in a row (Define, Plan, Build, Review, Merge), a rail for what runs around every stage, and three proof cards. It replaced a vertical diagram of ten rows.",
+      },
+      {
+        label: "Proven",
+        body: "The static build passes. The page renders at 1024px and at 375px with no horizontal overflow.",
+      },
+      {
+        label: "Not proven",
+        body: "Nobody has tested it with a screen reader.",
+      },
+      {
+        label: "Decision",
+        body: "HTML, not an image of the diagram: the text can be selected and it follows the light and dark themes. A recount found 21 hooks where the page said 19, so the figure changed and now names its source.",
+      },
+    ],
+  } as EvidenceSheet,
+  terminal: {
+    title: "hooks-selftest.sh",
+    command: "~/.claude/hooks/hooks-selftest.sh",
+    lines: [
+      "[wiring]",
+      "✓ all settings.json hook scripts exist and are executable",
+      "[guardrail-bash]",
+      "✓ rm -rf → ask",
+      "✓ terraform destroy → ask",
+      "✓ benign ls → silent pass",
+      "[guardrail-write]",
+      "✓ .env edit → ask",
+      "✓ workflow file → ask",
+      "✓ normal file → silent pass",
+      "[stop-verify]",
+      "✓ stop_hook_active → loop guard exits",
+    ],
+    summary: "ALL GREEN — 36/36 hooks behaving as configured.",
+    caption:
+      "An excerpt of the self-test for my hooks: 36 checks over 21 hooks. I run it by hand and after each Claude Code update.",
+  },
+  dashboard: {
+    src: "/shots/usage-dashboard.png",
+    alt: "Screenshot of a local Claude Code usage dashboard: totals for tool calls, commits and delegations, tool calls per commit by week, and tool calls per day.",
+    width: 2360,
+    height: 2020,
+    caption:
+      "My local usage dashboard, built from session logs, for the eight weeks to 13 December 2026. Tool calls per commit went from about 175 in the first week to about 85 in the last. The image is cropped to these panels.",
+  },
+}
+
 export interface AgentPractice {
   id: string
   label: string
@@ -79,7 +249,7 @@ export const agentWorkflow = {
   eyebrow: "Working method",
   title: "How I work with AI agents",
   intro:
-    "I use Claude Code every day, in the terminal and the desktop app. I write the definition and the checks, and agents write most of the code. A change merges only after its tests pass and someone other than its author has reviewed it. The counts below are from the current CV.",
+    "I use Claude Code every day, in the terminal and the desktop app. I write the definition and the checks, and agents write most of the code. A change merges only after its tests pass and someone other than its author has reviewed it. The counts in the practice notes are from the current CV. The hook count, the self-test result and the dashboard figures are counted on my machine.",
   practices: [
     {
       id: "planning",
@@ -99,7 +269,7 @@ export const agentWorkflow = {
     {
       id: "verification",
       label: "Verification",
-      body: "I write the failure-path tests before the happy path. The agent that wrote a change does not approve it: a second agent reviews it in a fresh session, then a person does. 19 hooks do the routine checks: vet and package tests after each Go edit, a type check before a turn ends, and a prompt before a destructive command (force-push to a protected branch, terraform destroy, a cloud delete). An agent pushes, posts or writes to a tracker only after I confirm.",
+      body: "I write the failure-path tests before the happy path. The agent that wrote a change does not approve it: a second agent reviews it in a fresh session, then a person does. 21 hooks do the routine checks: vet and package tests after each Go edit, a type check before a turn ends, and a prompt before a destructive command (force-push to a protected branch, terraform destroy, a cloud delete). An agent pushes, posts or writes to a tracker only after I confirm.",
     },
     {
       id: "measurement",

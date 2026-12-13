@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import { Footer } from "@/components/site/footer"
 import { Nav } from "@/components/site/nav"
-import { ArchitectureDiagram, DecisionList } from "@/components/site/architecture-diagram"
+import { DecisionList } from "@/components/site/architecture-diagram"
+import { AgentEvidence } from "@/components/site/agent-evidence"
+import { AgentPipeline } from "@/components/site/agent-pipeline"
 import { AIEngineering } from "@/components/site/ai-engineering"
 import { agentWorkflow } from "@/data/ai-engineering"
 import { getArchitecture } from "@/data/architecture"
@@ -9,7 +11,8 @@ import { principles } from "@/data/principles"
 
 export const metadata: Metadata = {
   title: "AI Engineering",
-  description: "Production agent workflows, multi-agent development, codebase knowledge graphs, and AI-first product work.",
+  description:
+    "Production agent workflows, multi-agent development, codebase knowledge graphs, and AI-first product work.",
 }
 
 export default function AIEngineeringPage() {
@@ -33,7 +36,13 @@ export default function AIEngineeringPage() {
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">{agentWorkflow.eyebrow}</p>
           <h2 className="mt-4 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">{agentWorkflow.title}</h2>
           <p className="mt-5 max-w-3xl leading-relaxed text-muted">{agentWorkflow.intro}</p>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10">
+            <AgentPipeline />
+          </div>
+          <div className="mt-16">
+            <AgentEvidence />
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {agentWorkflow.practices.map((practice) => (
               <article key={practice.id} className="rounded-lg border border-line bg-surface p-6">
                 <h3 className="font-display text-2xl">{practice.label}</h3>
@@ -43,9 +52,6 @@ export default function AIEngineeringPage() {
           </div>
           {workflow && (
             <>
-              <div className="mt-10">
-                <ArchitectureDiagram arch={workflow} />
-              </div>
               <div className="mt-10 max-w-3xl">
                 <DecisionList decisions={workflow.decisions} />
               </div>

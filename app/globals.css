@@ -30,7 +30,9 @@ html {
 body {
   background-color: var(--bg);
   color: var(--fg);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 a,
@@ -50,11 +52,20 @@ button:focus-visible {
 
 /* Hairline grid backdrop for the hero */
 .hero-grid {
-  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 30%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, black 30%, transparent 75%);
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 20%,
+    black 30%,
+    transparent 75%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 20%,
+    black 30%,
+    transparent 75%
+  );
   opacity: 0.5;
 }
 
@@ -79,7 +90,8 @@ button:focus-visible {
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -98,6 +110,46 @@ button:focus-visible {
     transform: none;
     animation: none;
     transition: none;
+  }
+}
+
+/* Agent pipeline: one marker handed from stage to stage (desktop only) */
+.pipe-link::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+@keyframes pipe-run {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  15% {
+    left: 100%;
+    opacity: 1;
+  }
+  18%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pipe-link::after {
+    animation: pipe-run 6s linear infinite;
+    animation-delay: inherit;
   }
 }
 

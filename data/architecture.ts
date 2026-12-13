@@ -534,7 +534,7 @@ export const architectures: ProjectArchitecture[] = [
       {
         tier: "Guardrails",
         nodes: [
-          { label: "19 hooks around every session", note: "vet and package tests after each Go edit · a type check before a turn ends · a prompt before a destructive command" },
+          { label: "21 hooks around every session", note: "vet and package tests after each Go edit · a type check before a turn ends · a prompt before a destructive command" },
           { label: "Heavy-run lock", note: "test and Docker runs go one at a time" },
         ],
       },
